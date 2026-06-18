@@ -38,6 +38,8 @@
 | [ADR-026](#adr-026--design-system-con-tokens-scss-y-listado-responsive) | Design system (tokens SCSS) + listado responsive | UI/UX | ✅ |
 | [ADR-027](#adr-027--inputs-modernos--búsqueda-reactiva-con-debounce) | Inputs modernos + búsqueda reactiva (debounce) | UI/UX | ✅ |
 | [ADR-028](#adr-028--componente-input-compartido--carpeta-shared) | Componente input compartido + carpeta shared | Frontend | ✅ |
+| [ADR-029](#adr-029--estrategia-de-pruebas-jest--vitest) | Estrategia de pruebas (Jest + Vitest) | Testing | ✅ |
+| [ADR-030](#adr-030--unificar-pnpm-en-todo-el-proyecto) | Unificar pnpm en todo el proyecto | DevOps | ✅ |
 
 ---
 
@@ -421,6 +423,64 @@ duplicado código y vuelto a divergir.
 
 **Trade-off:** mantener un componente propio en lugar de usar el de Material; a cambio,
 control total del aspecto y reutilización en toda la app.
+
+---
+
+## ADR-029 — Estrategia de pruebas (Jest + Vitest)
+
+**Contexto:** se pidieron pruebas **unitarias e integración** (sin e2e) en todo el proyecto.
+
+**Definiciones adoptadas:** unitarias = clase aislada con mocks; integración = varias
+piezas juntas con dependencias reales (Mongoose en memoria / componente + template),
+**sin** HTTP supertest ni navegador real.
+
+**Opciones (backend):** Jest (default NestJS) — sin alternativa real.
+**Opciones (frontend):** Jest / **Vitest** / Karma+Jasmine (elegido **Vitest** por el usuario).
+
+**Decisión:**
+- **Backend — Jest + `mongodb-memory-server`.** Unitarias: `ParseObjectIdPipe`,
+  `RolesGuard`, `JwtStrategy`, `AuthService` (mocks). Integración: `ProductsService` y
+  `AuthService` contra **Mongoose real en memoria** (CRUD, paginación, filtros, hashing,
+  conflictos). 22 pruebas.
+- **Frontend — Vitest + AnalogJS (`@analogjs/vite-plugin-angular`) en jsdom.** Unitarias:
+  stores (`AuthStore`, `ProductsStore`), `authGuard`, `authInterceptor`, helpers,
+  `TextField` (CVA). Integración: componente `Login` (form + hijos + store). 26 pruebas.
+
+**Por qué:** `mongodb-memory-server` da integración real sin depender de un Mongo externo
+en la prueba (portátil). Vitest es headless (jsdom) → rápido y fácil en Docker/CI; el
+plugin de Analog compila los templates de Angular, evitando el navegador (Karma/Chrome).
+El test-setup usa `@angular/platform-browser/testing` (no el `-dynamic`, removido en
+Angular 20).
+
+**Trade-offs:** `mongodb-memory-server` requiere **glibc** (no Alpine) y en ARM hay que
+forzar `MONGOMS_DISTRO=ubuntu-22.04`; la integración Vitest+Angular es config algo más
+nueva que Karma, pero mucho más liviana.
+
+---
+
+## ADR-030 — Unificar pnpm en todo el proyecto
+
+**Contexto:** se detectó una **inconsistencia**: el backend usaba pnpm (decisión
+deliberada, [ADR-003](#adr-003--pnpm--node-22-lts-backend)) pero el frontend había
+quedado en npm (por el default del tooling de Angular, no por decisión). No hay
+bloqueo técnico para usar el mismo gestor en ambos.
+
+**Opciones:** (a) **pnpm en ambos**; (b) npm en ambos (revertir ADR-003); (c) dejar
+cada app con lo idiomático de su stack.
+
+**Decisión:** migrar el frontend a **pnpm** (corepack), alineando con el backend.
+- `Dockerfile` del frontend: `corepack enable` + `pnpm install`; `pnpm-lock.yaml`
+  reemplaza a `package-lock.json`; `packageManager: pnpm@9` en `package.json`.
+- Detalle: con pnpm los args van directo tras el script (`pnpm start --host ...`),
+  sin el separador `--` que npm requería (eso rompía `ng serve`).
+
+**Por qué:** consistencia — un solo gestor, un formato de lockfile y un mismo modelo
+mental; el evaluador no necesita npm y pnpm. Angular 20 + Vitest/AnalogJS funcionan con
+pnpm **sin** hoisting (`node-linker` por defecto). Verificado: 26/26 pruebas y `ng serve`
+en Docker corriendo con pnpm.
+
+**Trade-off:** pnpm se habilita vía corepack; quien trabaje el frontend necesita pnpm
+(igual que ya ocurría con el backend).
 
 ---
 

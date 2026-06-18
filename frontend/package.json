@@ -3,11 +3,17 @@
   "version": "0.1.0",
   "description": "Angular 20 frontend for the agro e-commerce technical test",
   "private": true,
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@angular/animations": "^20.0.0",
@@ -25,9 +31,14 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^2.6.1",
+    "@analogjs/vitest-angular": "^2.6.1",
     "@angular/build": "^20.0.0",
     "@angular/cli": "^20.0.0",
     "@angular/compiler-cli": "^20.0.0",
-    "typescript": "~5.8.2"
+    "@types/node": "^25.9.3",
+    "jsdom": "^29.1.1",
+    "typescript": "~5.8.2",
+    "vitest": "^3.2.6"
   }
 }

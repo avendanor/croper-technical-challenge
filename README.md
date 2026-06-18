@@ -100,8 +100,8 @@ docker compose up --build -d --renew-anon-volumes
 # Opción A — con Docker (recomendado, ya incluido en docker compose up)
 docker compose up --build -d frontend   # http://localhost:4200
 
-# Opción B — local con ng serve (requiere Node 22.x)
-cd frontend && npm install && npm start
+# Opción B — local con ng serve (requiere Node 22.x + pnpm)
+cd frontend && pnpm install && pnpm start
 ```
 
 - **Rutas**: `/login`, `/register`, `/products` (protegida por `authGuard`).
@@ -109,6 +109,32 @@ cd frontend && npm install && npm start
 - **Interceptor**: añade `Authorization: Bearer` y traduce 401/403 a mensajes amigables (MatSnackBar).
 - **UI**: Angular Material (MatTable + MatPaginator + MatDialog), responsive mobile-first.
 - Lecturas visibles para todos; los botones crear/editar/eliminar solo aparecen para `admin`.
+
+## 🧪 Pruebas
+
+Unitarias + integración (sin e2e). **48 pruebas** en total.
+
+```bash
+# Backend — Jest + mongodb-memory-server (Mongoose real en memoria)
+cd backend && pnpm install && pnpm test        # 22 pruebas (unit + integración)
+pnpm test:cov                                   # con cobertura
+
+# Frontend — Vitest + AnalogJS (jsdom, headless)
+cd frontend && pnpm install && pnpm test        # 26 pruebas
+```
+
+Sin Node/herramientas locales, vía Docker (el backend necesita **glibc**, no Alpine,
+para `mongodb-memory-server`):
+
+```bash
+docker run --rm -v "$PWD/backend:/app" -v /app/node_modules -w /app node:22 \
+  sh -c "corepack enable && pnpm install && pnpm test"
+docker run --rm -v "$PWD/frontend:/app" -v /app/node_modules -w /app node:22 \
+  sh -c "corepack enable && pnpm install && pnpm test"
+```
+
+> En Apple Silicon, si `mongodb-memory-server` no encuentra el binario ARM, fuerza la
+> distro: `MONGOMS_DISTRO=ubuntu-22.04 pnpm test`.
 
 ## 📚 Documentación
 
