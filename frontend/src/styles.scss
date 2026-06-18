@@ -1,0 +1,268 @@
+@use '@angular/material' as mat;
+@use 'styles/tokens';
+@use 'styles/mixins' as *;
+
+/* ---------- Tema Material alineado a la marca (croper) ---------- */
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  /* Sobrescribe los tokens del sistema Material con la paleta de marca */
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-on-primary);
+  --mat-sys-primary-container: var(--color-primary-soft);
+  --mat-sys-on-primary-container: var(--color-primary-darker);
+  --mat-sys-tertiary: var(--color-accent);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* evita desbordes (scroll horizontal) por padding + width:100% */
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  overflow-x: hidden;
+}
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ---------- Utilities ---------- */
+.spacer {
+  flex: 1 1 auto;
+}
+.full-width {
+  width: 100%;
+}
+.container {
+  @include container;
+}
+.error-text {
+  color: var(--color-danger);
+  font-size: 0.9rem;
+  margin: var(--space-2) 0;
+  text-align: center;
+}
+
+mat-form-field mat-icon[matPrefix] {
+  margin-right: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Inputs modernos (outline redondeado + foco verde) ---------- */
+.mat-mdc-form-field {
+  /* Tokens del campo outlined de Material (M3) */
+  --mdc-outlined-text-field-container-shape: 12px;
+  --mdc-outlined-text-field-outline-color: var(--color-border);
+  --mdc-outlined-text-field-hover-outline-color: var(--color-text-muted);
+  --mdc-outlined-text-field-focus-outline-color: var(--color-primary);
+  --mdc-outlined-text-field-focus-outline-width: 2px;
+  --mdc-outlined-text-field-focus-label-text-color: var(--color-primary);
+  --mdc-outlined-text-field-caret-color: var(--color-primary);
+}
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  border-radius: var(--radius-md);
+  transition: box-shadow 0.15s ease;
+}
+/* Halo suave de marca al enfocar */
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  box-shadow: 0 0 0 3px rgba(46, 158, 46, 0.16);
+}
+
+/* ---------- Campo de formulario compartido (.ui-field) ---------- */
+.ui-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.ui-field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(46, 158, 46, 0.15);
+}
+.ui-field.is-invalid {
+  border-color: var(--color-danger);
+}
+.ui-field.is-invalid:focus-within {
+  box-shadow: 0 0 0 3px rgba(210, 63, 63, 0.15);
+}
+.ui-field input,
+.ui-field select,
+.ui-field textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+.ui-field textarea {
+  resize: vertical;
+  padding: 12px 0;
+}
+.ui-field--multiline {
+  align-items: flex-start;
+}
+.ui-field input::placeholder,
+.ui-field textarea::placeholder {
+  color: var(--color-text-muted);
+}
+.ui-field select {
+  appearance: none;
+  cursor: pointer;
+}
+.ui-field__ic {
+  flex: none;
+  color: var(--color-text-muted);
+}
+.ui-field:focus-within .ui-field__ic {
+  color: var(--color-primary);
+}
+.ui-field__btn {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.ui-field__btn:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+.ui-field--spaced {
+  margin-bottom: var(--space-3);
+}
+.ui-error {
+  color: var(--color-danger);
+  font-size: 0.8rem;
+  margin: var(--space-1) var(--space-1) 0;
+}
+
+/* El componente app-text-field se apila con espacio en formularios */
+app-text-field {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- Auth (login / register) ---------- */
+.auth-wrapper {
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start; /* mobile-first: anclado arriba */
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+  background:
+    radial-gradient(
+      1200px 480px at 50% -10%,
+      var(--color-primary-soft) 0%,
+      rgba(230, 244, 234, 0) 60%
+    ),
+    linear-gradient(160deg, #eaf6e8 0%, #f6fbef 45%, #ffffff 100%);
+
+  @include respond-to(md) {
+    justify-content: center; /* centrado en pantallas grandes */
+  }
+}
+
+.auth-brand {
+  text-align: center;
+}
+.brand-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  margin: 0 auto var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary), #43a047);
+  color: var(--color-on-primary);
+  box-shadow: 0 8px 20px rgba(46, 125, 50, 0.35);
+}
+.brand-badge mat-icon {
+  font-size: 34px;
+  width: 34px;
+  height: 34px;
+}
+.auth-brand h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-primary-darker);
+}
+.auth-brand p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius-lg) !important;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  box-shadow: var(--shadow-md) !important;
+}
+.auth-title {
+  margin: var(--space-1) 0 2px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.auth-subtitle {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.submit-btn {
+  height: 46px;
+  font-weight: 600;
+  margin-top: var(--space-1);
+}
+.submit-btn mat-spinner {
+  --mdc-circular-progress-active-indicator-color: var(--color-on-primary);
+  margin: 0 auto;
+}
+.demo-btn {
+  margin-top: var(--space-2);
+  color: var(--color-primary) !important;
+}
+.auth-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}

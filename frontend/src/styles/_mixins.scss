@@ -1,0 +1,59 @@
+/* ============================================================
+   Mixins y breakpoints — mobile-first.
+   Uso:  @use 'styles/mixins' as *;
+         .foo { ... base (móvil) ...; @include respond-to(md) { ... } }
+   ============================================================ */
+
+/* Breakpoints (Sass vars: necesarios dentro de @media) */
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
+/* Media query mobile-first: aplica DESDE el breakpoint hacia arriba */
+@mixin respond-to($bp) {
+  @if $bp == sm {
+    @media (min-width: $bp-sm) {
+      @content;
+    }
+  } @else if $bp == md {
+    @media (min-width: $bp-md) {
+      @content;
+    }
+  } @else if $bp == lg {
+    @media (min-width: $bp-lg) {
+      @content;
+    }
+  } @else if $bp == xl {
+    @media (min-width: $bp-xl) {
+      @content;
+    }
+  } @else {
+    @error "respond-to: breakpoint '#{$bp}' no definido (sm|md|lg|xl).";
+  }
+}
+
+/* Contenedor centrado con ancho máximo */
+@mixin container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+/* Tarjeta/superficie estándar */
+@mixin card($pad: var(--space-4)) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: $pad;
+}
+
+/* Truncar texto a N líneas */
+@mixin line-clamp($lines: 1) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

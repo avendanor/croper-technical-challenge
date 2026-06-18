@@ -1,0 +1,54 @@
+/* ============================================================
+   Design tokens — paleta inspirada en croper.com
+   Se exponen como CSS custom properties para usarse en TODO el
+   proyecto: `color: var(--color-primary);`
+   ============================================================ */
+:root {
+  /* ---- Marca (verde croper) ---- */
+  --color-primary: #2e9e2e; /* CTA, precios, acentos */
+  --color-primary-dark: #1f7a1f; /* hover */
+  --color-primary-darker: #155715; /* texto sobre verde claro */
+  --color-primary-soft: #e6f4ea; /* fondos suaves, pills */
+  --color-on-primary: #ffffff;
+
+  /* ---- Acento (violeta "Promocionado") ---- */
+  --color-accent: #6f5bd0;
+  --color-accent-soft: #ece8fb;
+
+  /* ---- Semánticos ---- */
+  --color-warning: #f5a623; /* rating / stock medio */
+  --color-success: #2e9e2e;
+  --color-danger: #d23f3f;
+  --color-danger-soft: #fdeaea;
+
+  /* ---- Neutrales ---- */
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff;
+
+  /* ---- Espaciado (escala 4px) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+
+  /* ---- Radios ---- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  /* ---- Sombras ---- */
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.1);
+  --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
+
+  /* ---- Layout ---- */
+  --container-max: 1200px;
+  --header-h: 64px;
+}
