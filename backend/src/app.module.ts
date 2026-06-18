@@ -6,6 +6,7 @@ import configuration from './config/configuration';
 import { validationSchema } from './config/validation';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
+import { MovementsModule } from './movements/movements.module';
 import { ProductsModule } from './products/products.module';
 
 @Module({
@@ -38,6 +39,7 @@ import { ProductsModule } from './products/products.module';
 
     AuthModule,
     HealthModule,
+    MovementsModule,
     ProductsModule,
   ],
 })

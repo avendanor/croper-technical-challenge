@@ -27,3 +27,8 @@ coverage/
 
 # Mongo data (if mounted locally)
 data/
+
+# Documentos de la prueba (no publicar en GitHub) — PDFs y sus generadores
+docs/*.pdf
+docs/build_pdf.py
+docs/build_uso_ia.py

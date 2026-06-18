@@ -24,6 +24,10 @@ export class ProductsService {
     return this.http.get<PaginatedProducts>(this.base, { params });
   }
 
+  get(id: string): Observable<Product> {
+    return this.http.get<Product>(`${this.base}/${id}`);
+  }
+
   create(payload: ProductPayload): Observable<Product> {
     return this.http.post<Product>(this.base, payload);
   }

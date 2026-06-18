@@ -40,6 +40,7 @@
 | [ADR-028](#adr-028--componente-input-compartido--carpeta-shared) | Componente input compartido + carpeta shared | Frontend | ✅ |
 | [ADR-029](#adr-029--estrategia-de-pruebas-jest--vitest) | Estrategia de pruebas (Jest + Vitest) | Testing | ✅ |
 | [ADR-030](#adr-030--unificar-pnpm-en-todo-el-proyecto) | Unificar pnpm en todo el proyecto | DevOps | ✅ |
+| [ADR-031](#adr-031--historial-de-movimientos-de-stock) | Historial de movimientos de stock | Backend | ✅ |
 
 ---
 
@@ -481,6 +482,34 @@ en Docker corriendo con pnpm.
 
 **Trade-off:** pnpm se habilita vía corepack; quien trabaje el frontend necesita pnpm
 (igual que ya ocurría con el backend).
+
+---
+
+## ADR-031 — Historial de movimientos de stock
+
+**Contexto:** se pidió un historial que registre cada cambio de stock ("Usuario X
+aumentó 50 unidades de Fertilizante"), una vista de detalle de producto y navegación
+entre inventario e historial.
+
+**Decisión:**
+- Nuevo módulo `movements` dentro del **mismo bounded context `catalog`** (el stock es
+  parte del catálogo), con su propia colección. `Movement` guarda producto, snapshot del
+  nombre, usuario (del JWT), tipo (creacion/ajuste/eliminacion), delta con signo y stock
+  anterior/nuevo.
+- `ProductsService` registra un movimiento en cada **create / update (si cambia el stock)
+  / delete**; el usuario sale del token. El seed también siembra los movimientos iniciales.
+- `GET /movements` protegido por JWT, paginado y con filtro `productId` (para el historial
+  de un producto en su página de detalle).
+- Frontend: página de detalle `/products/:id` (se navega al hacer clic en el nombre o la
+  tarjeta), página `/movements`, navbar Inventario/Movimientos, y registro inmutable.
+
+**Por qué:** mantener el historial en el contexto del catálogo evita una llamada entre
+servicios por cada escritura; el snapshot del nombre permite mostrar el historial aunque
+el producto se elimine. Es un **audit trail** simple (registro append-only).
+
+**Trade-off:** `ProductsService` ahora depende de `MovementsService` (acoplamiento dentro
+del mismo contexto, aceptable). Detalle de implementación: el campo `product` debe usar
+`Schema.Types.ObjectId` (no el constructor BSON) para que Mongoose castee el filtro.
 
 ---
 

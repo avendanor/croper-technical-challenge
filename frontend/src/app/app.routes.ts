@@ -22,5 +22,21 @@ export const routes: Routes = [
         (m) => m.ProductsPage,
       ),
   },
+  {
+    path: 'products/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/products/product-detail/product-detail').then(
+        (m) => m.ProductDetail,
+      ),
+  },
+  {
+    path: 'movements',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/movements/movements-page/movements-page').then(
+        (m) => m.MovementsPage,
+      ),
+  },
   { path: '**', redirectTo: 'products' },
 ];

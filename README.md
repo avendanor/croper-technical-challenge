@@ -52,6 +52,7 @@ El backend **espera a que MongoDB esté saludable** (`depends_on: condition: ser
 | POST | `/products` | JWT + rol `admin` |
 | PATCH | `/products/:id` | JWT + rol `admin` |
 | DELETE | `/products/:id` | JWT + rol `admin` |
+| GET | `/movements` | JWT (paginado, filtro `?productId=`) |
 | GET | `/health` | pública |
 
 > Para probar las escrituras: registra un usuario con `"role":"admin"`, haz login,
@@ -112,15 +113,15 @@ cd frontend && pnpm install && pnpm start
 
 ## 🧪 Pruebas
 
-Unitarias + integración (sin e2e). **48 pruebas** en total.
+Unitarias + integración (sin e2e). **60 pruebas** en total.
 
 ```bash
 # Backend — Jest + mongodb-memory-server (Mongoose real en memoria)
-cd backend && pnpm install && pnpm test        # 22 pruebas (unit + integración)
+cd backend && pnpm install && pnpm test        # 28 pruebas (unit + integración)
 pnpm test:cov                                   # con cobertura
 
 # Frontend — Vitest + AnalogJS (jsdom, headless)
-cd frontend && pnpm install && pnpm test        # 26 pruebas
+cd frontend && pnpm install && pnpm test        # 32 pruebas
 ```
 
 Sin Node/herramientas locales, vía Docker (el backend necesita **glibc**, no Alpine,

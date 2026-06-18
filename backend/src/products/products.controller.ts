@@ -16,6 +16,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import {
+  AuthUser,
+  CurrentUser,
+} from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/role.enum';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -52,8 +56,8 @@ export class ProductsController {
   @Roles(Role.Admin)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a product (admin only)' })
-  create(@Body() dto: CreateProductDto) {
-    return this.productsService.create(dto);
+  create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthUser) {
+    return this.productsService.create(dto, user.email);
   }
 
   @Patch(':id')
@@ -64,8 +68,9 @@ export class ProductsController {
   update(
     @Param('id', ParseObjectIdPipe) id: string,
     @Body() dto: UpdateProductDto,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.productsService.update(id, dto);
+    return this.productsService.update(id, dto, user.email);
   }
 
   @Delete(':id')
@@ -74,7 +79,7 @@ export class ProductsController {
   @HttpCode(200)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete a product (admin only)' })
-  remove(@Param('id', ParseObjectIdPipe) id: string) {
-    return this.productsService.remove(id);
+  remove(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.productsService.remove(id, user.email);
   }
 }

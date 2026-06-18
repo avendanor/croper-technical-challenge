@@ -10,6 +10,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Router, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 import { Product } from '../../../core/models/product.model';
@@ -31,6 +32,7 @@ import { firstValueFrom } from 'rxjs';
     MatProgressBarModule,
     MatTooltipModule,
     MatDialogModule,
+    RouterLink,
   ],
   template: `
     <div class="container products">
@@ -81,7 +83,7 @@ import { firstValueFrom } from 'rxjs';
         <!-- ---------- MÓVIL: tarjetas ---------- -->
         <div class="cards">
           @for (p of store.items(); track p._id) {
-            <article class="pcard">
+            <article class="pcard" (click)="goDetail(p._id)">
               <span class="thumb"><mat-icon>{{ iconFor(p.category) }}</mat-icon></span>
               <div class="pcard__body">
                 <h3 class="pcard__name">{{ p.name }}</h3>
@@ -93,10 +95,12 @@ import { firstValueFrom } from 'rxjs';
               </div>
               @if (authStore.isAdmin()) {
                 <div class="pcard__actions">
-                  <button mat-icon-button color="primary" aria-label="Editar" (click)="openEdit(p)">
+                  <button mat-icon-button class="act act--edit" aria-label="Editar"
+                          (click)="$event.stopPropagation(); openEdit(p)">
                     <mat-icon>edit</mat-icon>
                   </button>
-                  <button mat-icon-button color="warn" aria-label="Eliminar" (click)="confirmDelete(p)">
+                  <button mat-icon-button class="act act--del" aria-label="Eliminar"
+                          (click)="$event.stopPropagation(); confirmDelete(p)">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </div>
@@ -114,7 +118,7 @@ import { firstValueFrom } from 'rxjs';
                 <div class="cell-product">
                   <span class="thumb"><mat-icon>{{ iconFor(p.category) }}</mat-icon></span>
                   <div class="cell-text">
-                    <div class="cell-name">{{ p.name }}</div>
+                    <a class="cell-name name-link" [routerLink]="['/products', p._id]">{{ p.name }}</a>
                     <div class="cell-desc">{{ p.description || '—' }}</div>
                   </div>
                 </div>
@@ -143,10 +147,10 @@ import { firstValueFrom } from 'rxjs';
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Acciones</th>
               <td mat-cell *matCellDef="let p">
-                <button mat-icon-button color="primary" matTooltip="Editar" (click)="openEdit(p)">
+                <button mat-icon-button class="act act--edit" matTooltip="Editar" (click)="openEdit(p)">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="confirmDelete(p)">
+                <button mat-icon-button class="act act--del" matTooltip="Eliminar" (click)="confirmDelete(p)">
                   <mat-icon>delete</mat-icon>
                 </button>
               </td>
@@ -257,7 +261,11 @@ import { firstValueFrom } from 'rxjs';
         display: flex;
         gap: var(--space-3);
         align-items: center;
+        cursor: pointer;
         @include card(var(--space-3));
+      }
+      .pcard:hover {
+        border-color: var(--color-primary);
       }
       .pcard__body {
         flex: 1 1 auto;
@@ -309,6 +317,30 @@ import { firstValueFrom } from 'rxjs';
         @include line-clamp(1);
         max-width: 360px;
       }
+      .name-link {
+        font-weight: 600;
+        color: var(--color-primary-dark);
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .name-link:hover {
+        text-decoration: underline;
+      }
+
+      /* Acciones (suaves; rojo para eliminar) */
+      .act {
+        color: var(--color-text-muted);
+      }
+      .act.act--edit:hover {
+        color: var(--color-primary);
+        background: var(--color-primary-soft);
+      }
+      .act.act--del {
+        color: var(--color-danger);
+      }
+      .act.act--del:hover {
+        background: var(--color-danger-soft);
+      }
 
       .empty {
         @include card;
@@ -335,6 +367,7 @@ export class ProductsPage implements OnInit {
   readonly authStore = inject(AuthStore);
   private readonly dialog = inject(MatDialog);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly router = inject(Router);
 
   /** Búsqueda reactiva: cada tecla dispara, con debounce de 300ms. */
   readonly searchControl = new FormControl('', { nonNullable: true });
@@ -369,6 +402,10 @@ export class ProductsPage implements OnInit {
 
   ngOnInit(): void {
     this.store.load();
+  }
+
+  goDetail(id: string): void {
+    this.router.navigate(['/products', id]);
   }
 
   iconFor(category?: string): string {
